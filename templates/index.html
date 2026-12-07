@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOLOv11 Underwater Gate Detection - Live Webcam</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Bar -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="logo-icon">⚡</div>
+                <div class="logo-text">
+                    <h1>YOLOv11 Gate Vision</h1>
+                    <span class="subtitle">Autonomous ROV Underwater Gate Detection</span>
+                </div>
+            </div>
+            
+            <div class="status-pills">
+                <div class="pill gpu-pill">
+                    <span class="dot green-dot"></span>
+                    <span class="pill-text">NVIDIA RTX 4050 GPU</span>
+                </div>
+                <div class="pill model-pill">
+                    <span class="pill-text">Model: YOLOv11n Gates (91.0% mAP50)</span>
+                </div>
+                <div class="pill status-live">
+                    <span class="pulse-dot"></span>
+                    <span class="pill-text">LIVE WEBCAM ACTIVE</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            <!-- Left Sidebar: Controls & Live Telemetry -->
+            <aside class="sidebar card">
+                <h2 class="section-title">Detection Controls</h2>
+                
+                <div class="control-group">
+                    <label class="control-label">Webcam Source Status</label>
+                    <div class="status-box">
+                        <span class="pulse-dot"></span>
+                        <strong>Laptop Webcam (Live Stream)</strong>
+                    </div>
+                </div>
+
+                <!-- Confidence Threshold Slider -->
+                <div class="control-group">
+                    <div class="slider-header">
+                        <label for="slider-conf">Confidence Threshold</label>
+                        <span class="slider-val" id="val-conf">25%</span>
+                    </div>
+                    <input type="range" id="slider-conf" min="0.05" max="0.95" step="0.05" value="0.25" oninput="updateSettings()">
+                </div>
+
+                <!-- IoU NMS Threshold Slider -->
+                <div class="control-group">
+                    <div class="slider-header">
+                        <label for="slider-iou">NMS IoU Threshold</label>
+                        <span class="slider-val" id="val-iou">45%</span>
+                    </div>
+                    <input type="range" id="slider-iou" min="0.05" max="0.95" step="0.05" value="0.45" oninput="updateSettings()">
+                </div>
+
+                <hr class="divider">
+
+                <!-- Real-Time Telemetry Stats -->
+                <h2 class="section-title">Live Gate Counter</h2>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card card-green">
+                        <span class="metric-icon">🟢</span>
+                        <div class="metric-info">
+                            <span class="metric-value" id="count-green">0</span>
+                            <span class="metric-label">Green Gates</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card card-red">
+                        <span class="metric-icon">🔴</span>
+                        <div class="metric-info">
+                            <span class="metric-value" id="count-red">0</span>
+                            <span class="metric-label">Red Gates</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card card-cyan">
+                        <span class="metric-icon">🎯</span>
+                        <div class="metric-info">
+                            <span class="metric-value" id="count-total">0</span>
+                            <span class="metric-label">Total Gates</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card card-fps">
+                        <span class="metric-icon">⚡</span>
+                        <div class="metric-info">
+                            <span class="metric-value" id="val-fps">0.0</span>
+                            <span class="metric-label">Stream FPS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Latency Badge -->
+                <div class="latency-banner">
+                    <span>GPU Inference Latency:</span>
+                    <strong id="val-latency">0.0 ms</strong>
+                </div>
+            </aside>
+
+            <!-- Right Main Viewport: Live Laptop Webcam Stream -->
+            <section class="viewport-section card">
+                <div class="viewport-header">
+                    <div class="feed-title">
+                        <span class="feed-badge">LIVE WEBCAM</span>
+                        <h3 id="view-mode-title">Real-Time Laptop Camera Gate Detection</h3>
+                    </div>
+                    <div class="viewport-actions">
+                        <button class="action-btn" onclick="toggleFullscreen()" title="Toggle Fullscreen">fullscreen</button>
+                    </div>
+                </div>
+
+                <div class="video-container" id="video-container">
+                    <video id="browser-cam-video" autoplay playsinline muted style="display: none;"></video>
+                    <canvas id="detection-canvas" style="width: 100%; height: 100%; object-fit: contain;"></canvas>
+
+                    <!-- Watermark Overlay -->
+                    <div class="stream-overlay">
+                        <span class="cam-label">CAM_01 • 1280x720 • FP16 CUDA</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

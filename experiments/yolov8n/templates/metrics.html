@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRITON AUV — Metrics Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-badge">TRITON AUV</div>
+      <div>
+        <h1>YOLOv8n Gate Detection Lab</h1>
+        <span>Evaluation Metrics &amp; Diagnostic Plots</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/detect/image">Image</a>
+      <a href="/detect/video">Video</a>
+      <a href="/webcam">Webcam</a>
+      <a href="/compare">Compare Models</a>
+      <a href="/metrics" class="active">Metrics</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% if not metrics %}
+      <div class="alert-error">metrics_comparison.json has not been generated yet. Run evaluate_models.py and compare_models.py after training finishes.</div>
+    {% else %}
+      <div class="card" style="margin-bottom:1.5rem;">
+        <h3>Held-Out Test Split Comparison (conf={{ metrics.settings.conf_threshold }}, IoU={{ metrics.settings.iou_threshold }}, imgsz={{ metrics.settings.imgsz }})</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Metric</th><th>YOLOv11n</th><th>YOLOv8n</th><th>Winner</th></tr>
+            </thead>
+            <tbody>
+              {% for row in test_rows %}
+                <tr>
+                  <td>{{ row.metric }}</td>
+                  <td>{{ row.v11 }}</td>
+                  <td>{{ row.v8 }}</td>
+                  <td>
+                    {% if row.winner == 'YOLOv8n' %}
+                      <span class="badge badge-green">YOLOv8n</span>
+                    {% elif row.winner == 'YOLOv11n' %}
+                      <span class="badge badge-winner">YOLOv11n</span>
+                    {% else %}
+                      <span class="badge">Tie</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem;">
+        <h3>Validation Split Comparison</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Metric</th><th>YOLOv11n</th><th>YOLOv8n</th><th>Winner</th></tr>
+            </thead>
+            <tbody>
+              {% for row in val_rows %}
+                <tr>
+                  <td>{{ row.metric }}</td>
+                  <td>{{ row.v11 }}</td>
+                  <td>{{ row.v8 }}</td>
+                  <td>{{ row.winner }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <section class="grid-2">
+      {% for plot in plots %}
+        <div class="card plot-card">
+          <h3>{{ plot.title }}</h3>
+          <img src="{{ plot.url }}" alt="{{ plot.title }}">
+        </div>
+      {% else %}
+        <div class="card"><p style="color:var(--text-muted);">No diagnostic plots found in static/plots yet.</p></div>
+      {% endfor %}
+    </section>
+  </main>
+</body>
+</html>

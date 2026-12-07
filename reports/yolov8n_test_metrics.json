@@ -1,0 +1,41 @@
+{
+  "model": "YOLOv8n fine-tuned gate detector",
+  "weights": "E:\\yolov11_gate_detection\\runs\\detect\\gate_detection\\yolov8n_gates\\weights\\best.pt",
+  "dataset_split": "test (held out)",
+  "test_images": 163,
+  "test_instances": 534,
+  "imgsz": 640,
+  "matching_iou_threshold": 0.5,
+  "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "precision_percent": 86.42,
+  "recall_percent": 83.18,
+  "f1_percent": 84.77,
+  "map50_percent": 86.98,
+  "map50_95_percent": 81.12,
+  "map75_percent": 82.44,
+  "accuracy_percent": null,
+  "accuracy_note": "Standard classification accuracy is not defined for object detection because true negatives are undefined.",
+  "per_class": {
+    "green gate": {
+      "precision_percent": 88.19,
+      "recall_percent": 83.98,
+      "f1_percent": 86.04,
+      "ap50_percent": 88.18,
+      "ap50_95_percent": 82.62
+    },
+    "red gate": {
+      "precision_percent": 84.65,
+      "recall_percent": 82.37,
+      "f1_percent": 83.5,
+      "ap50_percent": 85.77,
+      "ap50_95_percent": 79.61
+    }
+  },
+  "speed_ms_per_image": {
+    "preprocess": 0.377,
+    "inference": 4.052,
+    "loss": 0.001,
+    "postprocess": 0.991
+  },
+  "evaluation_artifacts": "E:\\yolov11_gate_detection\\experiments\\yolov8n\\eval_artifacts\\yolov8n_test"
+}

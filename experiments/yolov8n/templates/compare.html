@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRITON AUV — Model Comparison (YOLOv11n vs YOLOv8n)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-badge">TRITON AUV</div>
+      <div>
+        <h1>YOLOv8n Gate Detection Lab</h1>
+        <span>Side-by-Side Model Inference Comparison</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/detect/image">Image</a>
+      <a href="/detect/video">Video</a>
+      <a href="/webcam">Webcam</a>
+      <a href="/compare" class="active">Compare Models</a>
+      <a href="/metrics">Metrics</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% if error %}
+      <div class="alert-error">{{ error }}</div>
+    {% endif %}
+
+    <div class="card" style="margin-bottom:1.5rem;">
+      <h3>Upload One Image to Run Through Both YOLOv11n &amp; YOLOv8n</h3>
+      <form action="/compare" method="post" enctype="multipart/form-data" style="display:flex; flex-wrap:wrap; gap:1rem; align-items:flex-end;">
+        <div class="form-group" style="flex:2; min-width:220px; margin-bottom:0;">
+          <label for="cmp-file">Test Image</label>
+          <input id="cmp-file" type="file" name="file" accept="image/*" required>
+        </div>
+        <div class="form-group" style="flex:1; min-width:140px; margin-bottom:0;">
+          <label for="cmp-conf">Confidence Threshold</label>
+          <input id="cmp-conf" type="number" name="conf" value="{{ conf }}" min="0.05" max="0.95" step="0.05">
+        </div>
+        <button class="btn" type="submit">Run Side-by-Side Comparison</button>
+      </form>
+    </div>
+
+    {% if comparison %}
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3>Comparison Highlights</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+          <span class="badge badge-winner">Speed Winner: {{ comparison.faster_model }}</span>
+          <span class="badge badge-winner">Confidence Winner: {{ comparison.confident_model }}</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        {% for item in comparison.models %}
+          <div class="card {{ 'winner-card' if item.is_winner else '' }}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <h3>{{ item.name }}</h3>
+              {% if item.is_winner %}
+                <span class="badge badge-winner">Highlighted</span>
+              {% endif %}
+            </div>
+            <div class="preview-box" style="margin-bottom:1rem;">
+              <img src="{{ item.image_url }}" alt="{{ item.name }} Result">
+            </div>
+            <div class="info-grid">
+              <div class="stat-box">
+                <div class="stat-label">Inference Time</div>
+                <div class="stat-value">{{ item.inference_ms }} ms</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Avg Confidence</div>
+                <div class="stat-value">{{ item.avg_conf_pct }}%</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Boxes Detected</div>
+                <div class="stat-value">{{ item.detections|length }}</div>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:0.85rem;">
+              <table>
+                <thead>
+                  <tr><th>Class</th><th>Confidence</th><th>Box</th></tr>
+                </thead>
+                <tbody>
+                  {% for det in item.detections %}
+                    <tr>
+                      <td><span class="badge {{ 'badge-green' if det.class_name == 'green gate' else 'badge-red' }}">{{ det.class_name }}</span></td>
+                      <td>{{ '%.2f'|format(det.confidence * 100) }}%</td>
+                      <td>{{ det.box }}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="3" style="color:var(--text-muted);">No detections</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRITON AUV — {{ page_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-badge">TRITON AUV</div>
+      <div>
+        <h1>YOLOv8n Gate Detection Lab</h1>
+        <span>{{ page_title }}</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/detect/image" class="{{ 'active' if mode == 'image' else '' }}">Image</a>
+      <a href="/detect/video" class="{{ 'active' if mode == 'video' else '' }}">Video</a>
+      <a href="/webcam" class="{{ 'active' if mode == 'webcam' else '' }}">Webcam</a>
+      <a href="/compare">Compare Models</a>
+      <a href="/metrics">Metrics</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% if error %}
+      <div class="alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if mode == 'image' %}
+      <div class="grid-2">
+        <div class="card">
+          <h3>Run YOLOv8n Image Detection</h3>
+          <form action="/detect/image" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+              <label for="img-file">Upload Image</label>
+              <input id="img-file" type="file" name="file" accept="image/*" required>
+            </div>
+            <div class="form-group">
+              <label for="img-conf">Confidence Threshold</label>
+              <input id="img-conf" type="number" name="conf" value="{{ conf }}" min="0.05" max="0.95" step="0.05">
+            </div>
+            <button class="btn" type="submit">Detect Gates</button>
+          </form>
+
+          {% if result %}
+            <div class="info-grid" style="margin-top:1.25rem;">
+              <div class="stat-box">
+                <div class="stat-label">Inference Time</div>
+                <div class="stat-value">{{ result.inference_ms }} ms</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Detections</div>
+                <div class="stat-value">{{ result.detections|length }}</div>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:1rem;">
+              <table>
+                <thead>
+                  <tr><th>Class</th><th>Confidence</th><th>Box (x1, y1, x2, y2)</th></tr>
+                </thead>
+                <tbody>
+                  {% for det in result.detections %}
+                    <tr>
+                      <td>
+                        <span class="badge {{ 'badge-green' if det.class_name == 'green gate' else 'badge-red' }}">
+                          {{ det.class_name }}
+                        </span>
+                      </td>
+                      <td>{{ '%.2f'|format(det.confidence * 100) }}%</td>
+                      <td>{{ det.box }}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="3" style="color:var(--text-muted);">No gates detected above threshold.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top:1rem;">
+              <a class="btn" href="{{ result.download_url }}" download>Download Annotated Image</a>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <h3>Annotated Output</h3>
+          <div class="preview-box">
+            {% if result %}
+              <img src="{{ result.image_url }}" alt="Annotated Gate Detection">
+            {% else %}
+              <span style="color:var(--text-muted);">Upload an image to preview YOLOv8n detections.</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    {% elif mode == 'video' %}
+      <div class="grid-2">
+        <div class="card">
+          <h3>Run YOLOv8n Video Detection</h3>
+          <form action="/detect/video" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+              <label for="vid-file">Upload Video</label>
+              <input id="vid-file" type="file" name="file" accept="video/*" required>
+            </div>
+            <div class="form-group">
+              <label for="vid-conf">Confidence Threshold</label>
+              <input id="vid-conf" type="number" name="conf" value="{{ conf }}" min="0.05" max="0.95" step="0.05">
+            </div>
+            <button class="btn" type="submit">Process Video</button>
+          </form>
+
+          {% if result %}
+            <div class="info-grid" style="margin-top:1.25rem;">
+              <div class="stat-box">
+                <div class="stat-label">Processing FPS</div>
+                <div class="stat-value">{{ result.fps }}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Inference Time</div>
+                <div class="stat-value">{{ result.total_time_s }} s</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Frames Processed</div>
+                <div class="stat-value">{{ result.frames }}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Detections</div>
+                <div class="stat-value">{{ result.total_detections }}</div>
+              </div>
+            </div>
+            <div style="margin-top:1rem;">
+              <a class="btn" href="{{ result.download_url }}" download>Download Annotated Video</a>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <h3>Annotated Video Preview</h3>
+          <div class="preview-box">
+            {% if result %}
+              <video controls autoplay muted playsinline src="{{ result.video_url }}"></video>
+            {% else %}
+              <span style="color:var(--text-muted);">Upload a video to run frame-by-frame YOLOv8n detection.</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    {% elif mode == 'webcam' %}
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem;">
+          <div>
+            <h3>Live Webcam Detection (YOLOv8n)</h3>
+            <span style="color:var(--text-muted); font-size:0.9rem;">Real-time browser camera stream or server camera MJPEG stream with FPS telemetry.</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+            <button id="toggle-detect-btn" class="btn" type="button" onclick="toggleDetection()">Detection: ON</button>
+            <button id="switch-mode-btn" class="btn btn-secondary" type="button" onclick="switchToServerStream()">Use Server Camera</button>
+          </div>
+        </div>
+
+        <div class="info-grid" style="margin-bottom:1rem;">
+          <div class="stat-box">
+            <div class="stat-label">Stream FPS</div>
+            <div class="stat-value" id="cam-fps">0.0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Inference Latency</div>
+            <div class="stat-value" id="cam-ms">0.0 ms</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Detections</div>
+            <div class="stat-value" id="cam-count">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Confidence</div>
+            <input id="cam-conf" type="range" min="0.1" max="0.9" step="0.05" value="{{ conf }}">
+          </div>
+        </div>
+
+        <div class="preview-box" style="position:relative;">
+          <video id="webcam-video" autoplay playsinline muted style="display:none;"></video>
+          <canvas id="webcam-canvas"></canvas>
+          <img id="server-stream-img" src="" alt="Server Webcam Stream" style="display:none;">
+        </div>
+      </div>
+
+      <script>
+        let detectEnabled = true;
+        let useServer = false;
+        let busy = false;
+        let timerId = null;
+
+        const videoEl = document.getElementById('webcam-video');
+        const canvasEl = document.getElementById('webcam-canvas');
+        const serverImg = document.getElementById('server-stream-img');
+        const fpsEl = document.getElementById('cam-fps');
+        const msEl = document.getElementById('cam-ms');
+        const countEl = document.getElementById('cam-count');
+        const confInput = document.getElementById('cam-conf');
+        const toggleBtn = document.getElementById('toggle-detect-btn');
+
+        function toggleDetection() {
+          detectEnabled = !detectEnabled;
+          toggleBtn.innerText = detectEnabled ? 'Detection: ON' : 'Detection: OFF';
+          toggleBtn.className = detectEnabled ? 'btn' : 'btn btn-danger';
+          if (useServer) {
+            serverImg.src = '/video_feed?detect=' + (detectEnabled ? '1' : '0') + '&t=' + Date.now();
+          }
+        }
+
+        function switchToServerStream() {
+          useServer = !useServer;
+          const btn = document.getElementById('switch-mode-btn');
+          if (useServer) {
+            if (timerId) clearInterval(timerId);
+            canvasEl.style.display = 'none';
+            serverImg.style.display = 'block';
+            serverImg.src = '/video_feed?detect=' + (detectEnabled ? '1' : '0');
+            btn.innerText = 'Use Browser Camera';
+          } else {
+            serverImg.src = '';
+            serverImg.style.display = 'none';
+            canvasEl.style.display = 'block';
+            btn.innerText = 'Use Server Camera';
+            startBrowserCam();
+          }
+        }
+
+        async function startBrowserCam() {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 960 }, height: { ideal: 540 } } });
+            videoEl.srcObject = stream;
+            await videoEl.play();
+            timerId = setInterval(processFrame, 80);
+          } catch (err) {
+            switchToServerStream();
+          }
+        }
+
+        async function processFrame() {
+          if (useServer || busy || !videoEl.videoWidth) return;
+          busy = true;
+          const ctx = canvasEl.getContext('2d');
+          canvasEl.width = videoEl.videoWidth;
+          canvasEl.height = videoEl.videoHeight;
+          ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+
+          if (!detectEnabled) {
+            ctx.fillStyle = '#00B2BE';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('DETECTION PAUSED', 16, 30);
+            busy = false;
+            return;
+          }
+
+          const t0 = performance.now();
+          try {
+            const resp = await fetch('/api/detect_frame', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ image: canvasEl.toDataURL('image/jpeg', 0.75), conf: parseFloat(confInput.value) })
+            });
+            const data = await resp.json();
+            if (data.annotated_image) {
+              const img = new Image();
+              img.onload = () => {
+                ctx.drawImage(img, 0, 0, canvasEl.width, canvasEl.height);
+                const fps = (1000 / Math.max(performance.now() - t0, 1)).toFixed(1);
+                ctx.fillStyle = 'rgba(15, 35, 68, 0.75)';
+                ctx.fillRect(10, 10, 260, 30);
+                ctx.fillStyle = '#00B2BE';
+                ctx.font = 'bold 15px monospace';
+                ctx.fillText(`FPS: ${fps} | ${data.inference_ms} ms`, 18, 30);
+                fpsEl.innerText = fps;
+                msEl.innerText = data.inference_ms + ' ms';
+                countEl.innerText = data.count;
+              };
+              img.src = data.annotated_image;
+            }
+          } finally {
+            busy = false;
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', startBrowserCam);
+      </script>
+    {% endif %}
+  </main>
+</body>
+</html>

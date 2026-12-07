@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>YOLOv8n Gate Vision Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app_improved.css') }}">
+</head>
+<body>
+  <header class="topbar"><div class="brand"><div class="logo">ϟ</div><div><h1>YOLOv8n Gate Vision Studio</h1><p>{{ device }} Acceleration · Gate Dataset</p></div></div><div class="gpu"><i></i>{{ device }}{% if 'cuda' in device|lower or 'rtx' in device|lower %} (CUDA Ready){% else %} (CPU Mode){% endif %}</div></header>
+  <main>
+    <section class="panel">
+      <h2>⚙️ &nbsp;Detection Mode</h2>
+      <div class="tabs"><button class="tab active" data-mode="webcam">📹 &nbsp;Webcam</button><button class="tab" data-mode="upload">📁 &nbsp;Upload</button><button class="tab" data-mode="samples">🖼️ &nbsp;Samples</button></div>
+      <p class="hint" id="mode-hint">Use your browser’s live video camera for real-time detection.</p>
+      <div class="actions" id="actions"><button id="start-camera" class="primary">▶ &nbsp;Start Live Camera Stream</button><label class="primary upload-button" for="file-input">Choose an Image</label><input id="file-input" type="file" accept="image/jpeg,image/png,image/webp"></div>
+      <div id="sample-row" class="sample-row"><select id="sample-select">{% for sample in samples %}<option value="{{ sample }}">{{ sample[:48] }}</option>{% endfor %}</select><button id="run-sample" class="secondary">Run sample</button></div>
+      <label class="compare-toggle"><input id="compare-models" type="checkbox"> Compare baseline vs fine-tune on this image</label>
+      <div id="camera-wrap" class="camera-wrap"><video id="camera" autoplay playsinline muted></video><canvas id="camera-overlay"></canvas><div id="camera-empty">Camera preview appears here after you start the stream.</div></div>
+      <div id="result-wrap" class="result-wrap"><img id="result-image" alt="Detection output"><div id="empty-result">Your annotated image will appear here.</div></div>
+      <div id="comparison" class="comparison"></div>
+      <div id="file-name" class="file-name"></div>
+      <div class="setting"><div class="setting-head"><label for="confidence">Confidence Threshold</label><strong id="confidence-label">0.32</strong></div><input id="confidence" type="range" min="0.05" max="0.95" value="0.32" step="0.01"></div>
+      <div class="setting image-size"><div class="setting-head"><label for="imgsz">Image Size</label></div><select id="imgsz"><option>320</option><option>480</option><option selected>640</option><option>800</option><option>1024</option></select></div>
+      <div class="divider"></div>
+      <h2 class="metrics-title">📊 &nbsp;Live Metrics</h2>
+      <div class="metrics"><div class="metric"><span>Latency</span><b id="latency">— ms</b></div><div class="metric"><span>Speed</span><b id="speed">— FPS</b></div><div class="metric"><span>Objects</span><b id="objects">0</b></div></div>
+      <div class="counts"><span>🟢 Green gates <b id="green-count">0</b></span><span>🔴 Red gates <b id="red-count">0</b></span><button id="download-json" class="secondary" disabled>Download JSON</button></div>
+      <div id="detections" class="detections"></div>
+    </section>
+    <footer>Active checkpoint: {{ model_name }} · Results are live inference measurements, not benchmark claims.</footer>
+  </main>
+  <script src="{{ url_for('static', filename='js/app_improved.js') }}"></script>
+</body></html>

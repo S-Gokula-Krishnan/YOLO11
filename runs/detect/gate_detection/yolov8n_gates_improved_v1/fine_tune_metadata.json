@@ -1,0 +1,7 @@
+{
+  "source_checkpoint": "E:\\yolov11_gate_detection\\runs\\detect\\gate_detection\\yolov8n_gates\\weights\\best.pt",
+  "batch": 16,
+  "save_dir": "E:\\yolov11_gate_detection\\runs\\detect\\gate_detection\\yolov8n_gates_improved_v1",
+  "best_checkpoint": "E:\\yolov11_gate_detection\\runs\\detect\\gate_detection\\yolov8n_gates_improved_v1\\weights\\best.pt",
+  "epochs_logged": 100
+}

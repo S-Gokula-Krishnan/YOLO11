@@ -1,0 +1,15 @@
+Metric,Original,Improved v1,Target,Met?
+Precision,86.42,86.73,≥91%,No
+Recall,83.18,82.29,≥88%,No
+F1-score,84.77,84.43,≥89%,No
+Macro-F1,N/A,84.43,≥89%,No
+mAP@50,86.98,81.84,≥92%,No
+mAP@50–95,81.12,77.05,≥86%,No
+mAP@75,82.44,78.98,≥87%,No
+Green gate AP50,88.18,81.98,≥93%,No
+Red gate AP50,85.77,81.7,≥91%,No
+Green gate F1,86.04,85.48,≥90%,No
+Red gate F1,83.5,83.38,≥88%,No
+Inference (ms),4.052,3.866,≤5 ms,Yes
+FPS (pipeline),N/A,191.75,≥150,Yes
+Model size (MB),23.37,5.97,≤25 MB,Yes

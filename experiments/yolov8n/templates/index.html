@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRITON AUV — YOLOv8n Gate Detection</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-badge">TRITON AUV</div>
+      <div>
+        <h1>YOLOv8n Gate Detection Lab</h1>
+        <span>Port 5001 • Jetson Orin Nano Evaluation Suite</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="active">Home</a>
+      <a href="/detect/image">Image</a>
+      <a href="/detect/video">Video</a>
+      <a href="/webcam">Webcam</a>
+      <a href="/compare">Compare Models</a>
+      <a href="/metrics">Metrics</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <h2>Underwater Gate Detection — YOLOv8n Test Console</h2>
+      <p>Upload test images or underwater pool videos, stream live webcam detections, compare YOLOv8n side-by-side against the YOLOv11n baseline, or inspect benchmark curves.</p>
+    </section>
+
+    <section class="card" style="margin-bottom: 1.5rem;">
+      <h3>Loaded YOLOv8n Model Information</h3>
+      <div class="info-grid">
+        <div class="stat-box">
+          <div class="stat-label">Model Name</div>
+          <div class="stat-value">{{ model_info.name }}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Checkpoint Size</div>
+          <div class="stat-value">{{ model_info.size_mb }} MB</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Parameters</div>
+          <div class="stat-value">{{ model_info.params_str }}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Classes (nc={{ model_info.classes|length }})</div>
+          <div class="stat-value" style="font-size: 0.95rem;">{{ model_info.classes|join(', ') }}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Device</div>
+          <div class="stat-value" style="font-size: 0.95rem;">{{ model_info.device_name }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3>Upload Image for Detection</h3>
+        <form action="/detect/image" method="post" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="home-img">Select Image (.jpg, .png)</label>
+            <input id="home-img" type="file" name="file" accept="image/*" required>
+          </div>
+          <div class="form-group">
+            <label for="home-img-conf">Confidence Threshold</label>
+            <input id="home-img-conf" type="number" name="conf" value="{{ default_conf }}" min="0.05" max="0.95" step="0.05">
+          </div>
+          <button class="btn" type="submit">Run Image Detection</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Upload Video for Detection</h3>
+        <form action="/detect/video" method="post" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="home-vid">Select Video (.mp4, .avi, .mov)</label>
+            <input id="home-vid" type="file" name="file" accept="video/*" required>
+          </div>
+          <div class="form-group">
+            <label for="home-vid-conf">Confidence Threshold</label>
+            <input id="home-vid-conf" type="number" name="conf" value="{{ default_conf }}" min="0.05" max="0.95" step="0.05">
+          </div>
+          <button class="btn" type="submit">Process Video</button>
+        </form>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <h3>Live Webcam &amp; Comparison</h3>
+          <p style="color:var(--text-muted); margin-bottom:1rem;">Test real-time camera FPS with toggleable detection, or run one image through both YOLOv11n and YOLOv8n simultaneously.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+          <a class="btn" href="/webcam">Launch Live Webcam Feed</a>
+          <a class="btn btn-secondary" href="/compare">Compare Models</a>
+          <a class="btn btn-secondary" href="/metrics">View Metrics</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

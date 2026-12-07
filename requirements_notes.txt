@@ -1,0 +1,18 @@
+# TRITON AUV Gate Detection Environment Notes
+# Observed host environment:
+# - Python: 3.14.2
+# - PyTorch: 2.11.0+cu128
+# - CUDA: 12.8 (NVIDIA GeForce RTX 4050 Laptop GPU, 6.44 GB VRAM)
+# - Ultralytics: 8.4.127
+# - Flask: 3.1.3
+# - OpenCV (opencv-python): 5.0.0.93 / opencv-python-headless: 4.10.0.84
+# - ONNX: 1.22.0, onnxruntime-gpu: 1.28.0, onnxslim: 0.1.95
+#
+# Jetson Orin Nano 4GB Deployment Notes:
+# - Do NOT copy TensorRT .engine files generated on x86_64 Windows to Jetson (ARM64/Orin).
+# - Transfer deploy/best_model.onnx and deploy/ scripts to Jetson, then build the
+#   TensorRT FP16 engine directly on the Jetson:
+#   /usr/src/tensorrt/bin/trtexec --onnx=best_model.onnx --saveEngine=best_model.engine --fp16
+#
+# Security Notes:
+# - Set ROBOFLOW_API_KEY in environment or .env (ignored via .gitignore) before running download_dataset.py.

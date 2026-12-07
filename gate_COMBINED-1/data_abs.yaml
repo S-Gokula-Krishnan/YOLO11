@@ -1,0 +1,7 @@
+path: E:/yolov11_gate_detection/gate_COMBINED-1
+train: E:/yolov11_gate_detection/gate_COMBINED-1/train/images
+val: E:/yolov11_gate_detection/gate_COMBINED-1/valid/images
+test: E:/yolov11_gate_detection/gate_COMBINED-1/test/images
+
+nc: 2
+names: ['green gate', 'red gate']

@@ -1,0 +1,48 @@
+{
+  "model": "YOLOv8n improved v1",
+  "weights": "E:\\yolov11_gate_detection\\runs\\detect\\gate_detection\\yolov8n_gates_improved_v1\\weights\\best.pt",
+  "split": "test (held out; evaluated once)",
+  "images": 163,
+  "instances": 534,
+  "imgsz": 640,
+  "confidence_threshold_frozen_from_validation": 0.3313,
+  "iou_threshold": 0.5,
+  "precision_percent": 86.73,
+  "recall_percent": 82.29,
+  "f1_percent": 84.43,
+  "macro_f1_percent": 84.43,
+  "map50_percent": 81.84,
+  "map50_95_percent": 77.05,
+  "map75_percent": 78.98,
+  "per_class": {
+    "green gate": {
+      "precision_percent": 89.23,
+      "recall_percent": 82.03,
+      "f1_percent": 85.48,
+      "ap50_percent": 81.98,
+      "ap50_95_percent": 77.18
+    },
+    "red gate": {
+      "precision_percent": 84.22,
+      "recall_percent": 82.55,
+      "f1_percent": 83.38,
+      "ap50_percent": 81.7,
+      "ap50_95_percent": 76.91
+    }
+  },
+  "runtime_ms_per_image": {
+    "preprocess": 0.397,
+    "inference": 3.866,
+    "loss": 0.001,
+    "postprocess": 0.952
+  },
+  "total_pipeline_ms": 5.215,
+  "fps_inference": 258.67,
+  "fps_pipeline": 191.75,
+  "model_size_mb": 5.97,
+  "parameters_millions": 3.006,
+  "peak_gpu_memory_mb": 455.2,
+  "validation_threshold_search": "E:\\yolov11_gate_detection\\reports\\yolov8n_threshold_search_improved_v1.json",
+  "evaluation_artifacts": "E:\\yolov11_gate_detection\\experiments\\yolov8n\\eval_artifacts\\yolov8n_improved_v1_test_final",
+  "comparison_note": "Original test confidence was not recorded in its existing report. Candidate test metrics use the frozen validation threshold; threshold-dependent values are not a fully like-for-like comparison. mAP reflects the confidence cutoff used for this one-pass test."
+}

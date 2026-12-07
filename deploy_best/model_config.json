@@ -1,0 +1,23 @@
+{
+  "model": "YOLOv8n gate detector (best verified model)",
+  "source": "original baseline checkpoint; fine-tuned v1 was not promoted after held-out evaluation",
+  "classes": [
+    "green gate",
+    "red gate"
+  ],
+  "imgsz": 640,
+  "conf_threshold_validation": 0.3213,
+  "iou_threshold": 0.5,
+  "historical_test_metrics": {
+    "precision_percent": 86.42,
+    "recall_percent": 83.18,
+    "f1_percent": 84.77,
+    "map50_percent": 86.98,
+    "map50_95_percent": 81.12,
+    "baseline_confidence_not_recorded": true
+  },
+  "deploy_target": "Jetson Dev Kit 4GB",
+  "jetson_note": "Build TensorRT engine on the Jetson device; do not copy an engine from Windows.",
+  "pt_file": "gate_yolov8n_best.pt",
+  "onnx_file": "gate_yolov8n_best.onnx"
+}
